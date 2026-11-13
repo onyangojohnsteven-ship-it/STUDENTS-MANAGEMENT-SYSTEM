@@ -392,3 +392,213 @@ input:focus, select:focus {
     padding-top: 24px;
     border-top: 1px solid var(--border);
 }
+
+
+/* ==========================================================
+   High-Impact Upgrades: Charts, Modals, QR, & Badges
+   ========================================================== */
+
+/* Chart Layouts */
+.chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+    gap: 24px;
+    margin-top: 24px;
+}
+
+.chart-card {
+    background: white;
+    padding: 24px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--border);
+}
+
+.chart-card h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--text-main);
+}
+
+.chart-container {
+    position: relative;
+    height: 250px;
+    width: 100%;
+}
+
+/* Modal Windows */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(15, 23, 42, 0.65);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+}
+
+.modal-backdrop.active {
+    display: flex;
+}
+
+.modal-box {
+    background: white;
+    border-radius: var(--radius);
+    width: 90%;
+    max-width: 680px;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: var(--shadow-lg);
+    animation: modalPop 0.25s ease-out;
+}
+
+.modal-box.wide {
+    max-width: 900px;
+}
+
+@keyframes modalPop {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.modal-close-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--text-muted);
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* Upload Dropzone */
+.upload-dropzone {
+    border: 2px dashed var(--primary);
+    border-radius: var(--radius);
+    padding: 32px;
+    text-align: center;
+    background: #f0f7ff;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.upload-dropzone:hover {
+    background: #e0f0fe;
+}
+
+.upload-dropzone i {
+    width: 48px;
+    height: 48px;
+    color: var(--primary);
+    margin-bottom: 12px;
+}
+
+/* Validation Preview Table */
+.preview-table-container {
+    max-height: 260px;
+    overflow-y: auto;
+    margin-top: 16px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+.status-badge {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+}
+.status-badge.valid { background: #dcfce7; color: #166534; }
+.status-badge.invalid { background: #fee2e2; color: #991b1b; }
+
+/* QR Code Display */
+.qr-display-card {
+    text-align: center;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 12px;
+    margin: 16px 0;
+}
+
+.qr-display-card img {
+    border: 8px solid white;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    max-width: 240px;
+}
+
+.qr-timer {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 6px 16px;
+    background: #fef3c7;
+    color: #92400e;
+    font-weight: 600;
+    border-radius: 20px;
+    font-size: 13px;
+}
+
+/* Badges for GPA Standing */
+.badge.normal { background: #dcfce7; color: #15803d; }
+.badge.probation { background: #fee2e2; color: #b91c1c; }
+.badge.discontinued { background: #7f1d1d; color: #ffffff; }
+
+/* Role Switcher Pill */
+.role-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    background: rgba(37, 99, 235, 0.2);
+    color: #93c5fd;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 4px;
+    margin-top: 4px;
+}
+
+/* Alert Warning Banner */
+.alert-banner-danger {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #991b1b;
+    padding: 14px 18px;
+    border-radius: var(--radius);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.alert-banner-danger i {
+    width: 24px;
+    height: 24px;
+    color: #dc2626;
+    flex-shrink: 0;
+}

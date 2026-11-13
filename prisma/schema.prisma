@@ -1,0 +1,151 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  passwordHash String
+  name         String
+  role         String     @default("STUDENT") // SUPER_ADMIN, REGISTRAR, LECTURER, STUDENT, FINANCE
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  student      Student?
+  lecturer     Lecturer?
+  auditLogs    AuditLog[]
+}
+
+model Lecturer {
+  id         String   @id @default(uuid())
+  staffId    String   @unique
+  name       String
+  department String
+  userId     String   @unique
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courses    Course[]
+  createdAt  DateTime @default(now())
+}
+
+model Student {
+  id               String             @id @default(uuid())
+  regNo            String             @unique
+  firstName        String
+  lastName         String
+  email            String             @unique
+  program          String
+  yearOfStudy      Int                @default(1)
+  status           String             @default("Active") // Active, Probation, Suspended, Graduated
+  academicStanding String             @default("Normal Progress") // Normal Progress, Academic Probation, Discontinued
+  userId           String?            @unique
+  user             User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  enrollments      Enrollment[]
+  payments         Payment[]
+  attendance       AttendanceRecord[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([regNo])
+  @@index([program])
+}
+
+model Course {
+  id          String              @id @default(uuid())
+  code        String              @unique
+  title       String
+  credits     Int                 @default(3)
+  department  String
+  lecturerId  String?
+  lecturer    Lecturer?           @relation(fields: [lecturerId], references: [id], onDelete: SetNull)
+  enrollments Enrollment[]
+  sessions    AttendanceSession[]
+  createdAt   DateTime            @default(now())
+
+  @@index([code])
+}
+
+model Enrollment {
+  id          String    @id @default(uuid())
+  studentId   String
+  courseId    String
+  semester    String    // e.g. "Year 1 Sem 1"
+  coursework  Float?    // 0 - 30 or 0 - 40
+  exam        Float?    // 0 - 70 or 0 - 60
+  finalScore  Float?    // 0 - 100
+  grade       String?   // A, B+, B, C+, C, D+, D, F
+  gradePoint  Float?    // 5.0, 4.5, 4.0, etc.
+  status      String    @default("Enrolled") // Enrolled, Completed, Retake
+  student     Student   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course      Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([studentId, courseId, semester])
+  @@index([studentId, semester])
+  @@index([courseId, semester])
+}
+
+model AttendanceSession {
+  id          String             @id @default(uuid())
+  courseId    String
+  course      Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lecturerId  String?
+  sessionDate DateTime           @default(now())
+  topic       String             @default("General Lecture")
+  token       String             @unique // Cryptographic session token
+  expiresAt   DateTime
+  isActive    Boolean            @default(true)
+  records     AttendanceRecord[]
+  createdAt   DateTime           @default(now())
+
+  @@index([courseId, sessionDate])
+}
+
+model AttendanceRecord {
+  id        String            @id @default(uuid())
+  sessionId String
+  studentId String
+  session   AttendanceSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  student   Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  scannedAt DateTime          @default(now())
+  status    String            @default("Present")
+
+  @@unique([sessionId, studentId])
+  @@index([studentId])
+}
+
+model Payment {
+  id        String   @id @default(uuid())
+  reference String   @unique // e.g. PAY-123456789
+  studentId String
+  student   Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  amount    Float
+  purpose   String   @default("Tuition Fees")
+  status    String   @default("Completed")
+  paidAt    DateTime @default(now())
+
+  @@index([studentId])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userName  String?
+  userRole  String?
+  action    String   // CREATE, UPDATE, DELETE, BULK_IMPORT, GRADE_OVERRIDE
+  entity    String   // GRADE, PAYMENT, STUDENT, ATTENDANCE
+  entityId  String
+  oldValue  String?  // JSON stringified previous value
+  newValue  String?  // JSON stringified updated value
+  ipAddress String?
+  userAgent String?
+  timestamp DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([action, timestamp])
+}
